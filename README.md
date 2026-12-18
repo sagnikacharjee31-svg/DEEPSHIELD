@@ -1,44 +1,41 @@
-<<<<<<< HEAD
-# DeepShield - final project
+---
+title: DeepShield
+emoji: 🛡️
+sdk: docker
+app_port: 7860
+---
+# DeepShield
 
-## Run it
-Double-click **run.bat** (first run creates `.venv`, installs packages and downloads the models - several GB, be patient).
-It opens http://127.0.0.1:8000. The backend serves the one UI file `index.html`.
-Optional: open `index.html` with VS Code Live Server (port 5500); it talks to the backend on port 8000.
-`static/index.html` is only a redirect to `index.html`. Use 127.0.0.1 or localhost (other hostnames are rejected).
+AI-image / deepfake detector. FastAPI backend (`backend/`, 4 Hugging Face models) and a single-file React UI (`index.html`).
 
-## How the files fit together
-    run.bat                 starts the backend (FastAPI) and opens the app
-    index.html              the whole UI (React via CDN): report, history, settings, teach/train
-    backend/main.py        API: analyse, history, PDF/CSV, labels, train; uses the files below
-    backend/detector.py    the 4 pretrained models, face crops, ensemble, video frame pipeline
-    backend/verdict.py     scores -> REAL / INCONCLUSIVE / FAKE (images and videos); shared with the benchmark
-    backend/calibrate.py   weights, Platt calibration, threshold selection, metrics
-    backend/calibration.json  (created by benchmark --save or Train; delete to return to defaults)
-    tools/benchmark.py     leakage-safe train/val/test benchmark   <- benchmark.bat
-    tools/evaluate.py      older quick per-model check
-    dataset/, dataset_videos/   put your labelled files here (see dataset/README.txt)
-    reports/               benchmark reports are written here
-    deepshield.db, saved_files/  your history and originals
-    AUDIT.md               what was checked and found
+## Run locally
+Double-click `run.bat`, or:
 
-## Detection, calibration and testing
-See `AUDIT.md` for what was checked. DeepShield runs four pretrained models and shows each score on the report.
-Until calibrated, the verdict is the mean of the two whole-image models with default 35% / 65% limits and the report
-says so ("not validated").
+    pip install -r requirements.txt
+    uvicorn backend.main:app --port 8000      # then open http://127.0.0.1:8000
 
-**Measure it properly** (images in `dataset/real`, `dataset/ai_generated`, `dataset/manipulated`, `dataset/deepfake`):
+## Deploy (two parts)
+The backend needs PyTorch and several GB of models, so it cannot run on Vercel. Frontend and backend are deployed separately.
 
-    python -m tools.benchmark dataset                  # report only: confusion matrix, precision/recall/F1, FPR/FNR
-    python -m tools.benchmark dataset --save           # also write backend/calibration.json (weights, Platt, limits)
-    python -m tools.benchmark dataset --videos dataset_videos   # + videos (subfolders real/ and e.g. fake/)
+**1. Backend -> Hugging Face Space (Docker)**
+Create a Space with SDK = Docker and push this repo to it (the `Dockerfile` is at the root).
+In the Space: Settings -> Variables -> add `DEEPSHIELD_ORIGINS` = your Vercel URL (e.g. `https://your-app.vercel.app`, no trailing slash).
+Backend URL: `https://<user>-<space>.hf.space`.
 
-Near-duplicate images are grouped and whole groups go to train/validation/test (60/20/20), weights are learned on train,
-probability calibration and the Real/Fake limits on validation, and the test split is only reported. Use 100+ images per
-split for numbers worth trusting. Delete `backend/calibration.json` to return to defaults.
+**2. Frontend -> Vercel**
+Edit line 3 of `frontend/index.html` and set `window.DEEPSHIELD_API` to the backend URL.
+In Vercel: Root Directory = `frontend`, Framework Preset = Other, no build command.
 
-Quick alternative: mark reports "It is real / It is fake" in the app, then Settings -> Train (unvalidated).
-=======
-# DEEPSHIELD
-A TOOL TO DETECT WHETHER A PIC OR VIDEO IS DEEPFAKE OR NOT
->>>>>>> 4d4208902356d758f316a57935161f008811f498
+If you change `index.html` at the root, copy the change into `frontend/index.html` (keep the `DEEPSHIELD_API` line).
+
+History and uploads on a free Space are temporary (wiped on restart). There are no user accounts.
+
+## Environment variables (backend)
+| Name | Purpose | Default |
+|---|---|---|
+| `DEEPSHIELD_HOSTS` | allowed Host headers, comma separated (`*` = any) | `127.0.0.1,localhost,testserver` |
+| `DEEPSHIELD_ORIGINS` | allowed browser origins (your Vercel URL) | none |
+| `DEEPSHIELD_DB` | SQLite path (uploads saved next to it) | `./deepshield.db` |
+| `DEEPSHIELD_MODELS` | `huggingface_id:kind,...` | 4 default models |
+
+See `AUDIT.md` and `tools/benchmark.py` for calibration and testing.

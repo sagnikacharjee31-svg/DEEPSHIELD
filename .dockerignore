@@ -1,0 +1,9 @@
+.git
+__pycache__
+*.db
+saved_files
+.venv
+frontend
+dataset
+dataset_videos
+reports

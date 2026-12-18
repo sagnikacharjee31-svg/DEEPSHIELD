@@ -36,8 +36,9 @@ th{font-weight:500;color:var(--mute);font-size:13px}td,th{padding:10px 8px}tbody
 const {useState,useEffect}=React, R=Recharts, I=LucideReact;
 const HEX={REAL:'#0E9F6E',FAKE:'#D92D4A',INCONCLUSIVE:'#C27803'};
 const TONE={REAL:['ok','Likely authentic'],FAKE:['bad','Likely AI-generated'],INCONCLUSIVE:['warn','Inconclusive']};
-// Backend address: same-origin on port 8000, otherwise the backend on port 8000 of this host (Live Server etc.). Override with window.DEEPSHIELD_API.
-const API=window.DEEPSHIELD_API??(location.port==='8000'?'':'http://'+(location.hostname||'127.0.0.1')+':8000');
+// Backend address: same-origin when hosted; on localhost (Live Server etc.) the backend on port 8000. Override with window.DEEPSHIELD_API (see frontend/index.html).
+const DS_HOST=location.hostname, DS_LOCAL=!DS_HOST||DS_HOST==='127.0.0.1'||DS_HOST==='localhost';
+const API=window.DEEPSHIELD_API??(DS_LOCAL&&location.port!=='8000'?'http://'+(DS_HOST||'127.0.0.1')+':8000':'');
 const pct=v=>(v*100).toFixed(1)+'%';
 const defaults={frames:16};   // low/high are only sent if you saved custom limits in Settings; otherwise the backend uses its validated (or default) limits
 const settings=()=>{try{return {...defaults,...JSON.parse(localStorage.ds||'{}')}}catch{return defaults}};

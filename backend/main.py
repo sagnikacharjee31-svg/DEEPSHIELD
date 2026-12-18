@@ -19,9 +19,11 @@ FILES = Path(DB).resolve().parent / "saved_files"
 FILES.mkdir(exist_ok=True)
 Image.MAX_IMAGE_PIXELS = 40_000_000
 app = FastAPI(title="DeepShield")
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
+HOSTS = [h.strip() for h in os.getenv("DEEPSHIELD_HOSTS", "127.0.0.1,localhost,testserver").split(",") if h.strip()]
+ORIGINS = [o.strip().rstrip("/") for o in os.getenv("DEEPSHIELD_ORIGINS", "").split(",") if o.strip()]   # e.g. https://your-app.vercel.app
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=HOSTS)
 # Allow the page to be served by VS Code Live Server (or any other local static server on any port).
-app.add_middleware(CORSMiddleware, allow_origin_regex=r"^http://(127\.0\.0\.1|localhost)(:\d+)?$",
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_origin_regex=r"^http://(127\.0\.0\.1|localhost)(:\d+)?$",
                    allow_methods=["GET", "POST", "DELETE"], allow_headers=["X-DeepShield"],
                    expose_headers=["Content-Disposition"])
 
