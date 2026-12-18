@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DeepShield</title>
+<script>window.DEEPSHIELD_API="https://YOUR-SPACE-URL.hf.space"; /* <- put your backend URL here, no trailing slash */</script>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -42,7 +43,7 @@ const API=window.DEEPSHIELD_API??(DS_LOCAL&&location.port!=='8000'?'http://'+(DS
 const pct=v=>(v*100).toFixed(1)+'%';
 const defaults={frames:16};   // low/high are only sent if you saved custom limits in Settings; otherwise the backend uses its validated (or default) limits
 const settings=()=>{try{return {...defaults,...JSON.parse(localStorage.ds||'{}')}}catch{return defaults}};
-async function api(url,opts={}){let r;try{r=await fetch(API+url,{...opts,headers:{'X-DeepShield':'1'}})}catch{throw Error('Cannot reach the backend at '+(API||location.origin)+'. Start it with: uvicorn backend.main:app --port 8000')}const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'Request failed ('+r.status+'). '+(API?'':'No backend URL is set: ')+'the server at '+(API||location.origin)+' is not the DeepShield backend. Set window.DEEPSHIELD_API in frontend/index.html to your backend URL.');return d}
+async function api(url,opts={}){let r;if(API.includes('YOUR-SPACE-URL'))throw Error('Backend URL not set. Edit line 3 of index.html and put your Hugging Face Space URL there.');try{r=await fetch(API+url,{...opts,headers:{'X-DeepShield':'1'}})}catch{throw Error('Cannot reach the backend at '+(API||location.origin)+'. Start it with: uvicorn backend.main:app --port 8000')}const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'Request failed ('+r.status+'). '+(API?'':'No backend URL is set: ')+'the server at '+(API||location.origin)+' is not the DeepShield backend. Set window.DEEPSHIELD_API in frontend/index.html to your backend URL.');return d}
 function useApi(url){const [s,set]=useState({});const load=()=>api(url).then(data=>set({data})).catch(e=>set({error:e.message}));useEffect(()=>{set({});load()},[url]);return {...s,load}}
 const State=({s})=>s.error?<p role="alert" style={{color:'var(--bad)'}}>{s.error}</p>:<p className="mute">Loading…</p>;
 const Badge=({v,full})=>{const [t,l]=TONE[v]||TONE.INCONCLUSIVE;return <span className="badge" style={{background:`var(--${t}-s)`,color:`var(--${t})`}}><i/>{full?l:v}</span>};

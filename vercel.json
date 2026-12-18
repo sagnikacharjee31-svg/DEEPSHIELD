@@ -1,6 +1,1 @@
-{
-  "framework": null,
-  "installCommand": "",
-  "buildCommand": "",
-  "outputDirectory": "frontend"
-}
+{ "cleanUrls": true }
