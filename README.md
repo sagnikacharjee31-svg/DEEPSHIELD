@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # DeepShield - final project
 
 ## Run it
@@ -37,3 +38,7 @@ probability calibration and the Real/Fake limits on validation, and the test spl
 split for numbers worth trusting. Delete `backend/calibration.json` to return to defaults.
 
 Quick alternative: mark reports "It is real / It is fake" in the app, then Settings -> Train (unvalidated).
+=======
+# DEEPSHIELD
+A TOOL TO DETECT WHETHER A PIC OR VIDEO IS DEEPFAKE OR NOT
+>>>>>>> 4d4208902356d758f316a57935161f008811f498
